@@ -3,529 +3,265 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Electric Utility Customer Case Management</title>
-  <style>
-    :root {
-      --primary: #1d4ed8;
-      --primary-hover: #1e40af;
-      --bg: #f8fafc;
-      --card: #ffffff;
-      --border: #cbd5e1;
-      --text: #0f172a;
-      --muted: #475569;
-      --success: #15803d;
-      --error: #b91c1c;
-    }
-    * { box-sizing: border-box; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-      margin: 0;
-      padding: 24px;
-      background: var(--bg);
-      color: var(--text);
-    }
-    .container { max-width: 1320px; margin: 0 auto; }
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-    h1 { font-size: 22px; margin: 0; color: #1e3a8a; }
-    h2 { font-size: 16px; margin: 0 0 14px 0; color: #1e293b; }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 18px;
-      margin-bottom: 20px;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-    }
-    label {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-    input, select, textarea, button {
-      width: 100%;
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      font-size: 13px;
-      font-family: inherit;
-    }
-    input:focus, select:focus, textarea:focus {
-      outline: 2px solid #93c5fd;
-      border-color: var(--primary);
-    }
-    textarea { min-height: 68px; resize: vertical; }
-    button {
-      cursor: pointer;
-      background: var(--primary);
-      color: #ffffff;
-      border: none;
-      font-weight: 600;
-      transition: background 0.15s ease;
-    }
-    button:hover:not(:disabled) { background: var(--primary-hover); }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
-    button.secondary {
-      background: #475569;
-      width: auto;
-      padding: 7px 14px;
-    }
-    button.secondary:hover:not(:disabled) { background: #334155; }
-    .toolbar {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-    .toolbar input { max-width: 320px; }
-    .toolbar select { max-width: 190px; }
-    .stats {
-      margin-left: auto;
-      font-size: 13px;
-      color: var(--muted);
-      font-weight: 600;
-    }
-    .table-wrap { overflow-x: auto; }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
-    th, td {
-      border: 1px solid #e2e8f0;
-      padding: 8px 10px;
-      text-align: left;
-      vertical-align: top;
-    }
-    th {
-      background: #f1f5f9;
-      font-weight: 600;
-      color: #334155;
-      white-space: nowrap;
-    }
-    tr:nth-child(even) { background: #f8fafc; }
-    .badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 600;
-      background: #e0e7ff;
-      color: #1e40af;
-      white-space: nowrap;
-    }
-    .msg {
-      margin-top: 10px;
-      font-size: 13px;
-      font-weight: 600;
-    }
-    .msg.ok { color: var(--success); }
-    .msg.err { color: var(--error); }
-    .banner {
-      background: #fef3c7;
-      border: 1px solid #f59e0b;
-      color: #92400e;
-      padding: 12px 14px;
-      border-radius: 6px;
-      font-size: 13px;
-      margin-bottom: 16px;
-    }
-    .api-bar {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      flex-wrap: wrap;
-      margin-top: 8px;
-    }
-    .api-bar input {
-      flex: 1;
-      min-width: 280px;
-      background: #fff;
-    }
-  </style>
+  <title>UtilityCases — Customer Case &amp; SLA Portal</title>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>Electric Utility Customer Case Management</h1>
-      <div style="display:flex; gap:8px;">
-        <button type="button" class="secondary" id="toggleApiBtn">API Settings</button>
-        <button type="button" class="secondary" id="exportCsvBtn">Export CSV</button>
+  <!-- LOGIN VIEW -->
+  <section id="loginView" class="auth-wrapper">
+    <div class="auth-card">
+      <div class="brand-badge">UTILITY CASES PORTAL</div>
+      <h1>Sign In</h1>
+      <p class="muted">Sign in with your assigned credentials to manage cases, escalations, and SLA summaries.</p>
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="loginUsername">Username</label>
+          <input id="loginUsername" name="username" type="text" autocomplete="username" required />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" name="password" type="password" autocomplete="current-password" required />
+        </div>
+        <div id="loginError" class="alert alert-error hidden"></div>
+        <button type="submit" class="btn btn-primary full-width" id="loginBtn">Sign In</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- MAIN WORKSPACE -->
+  <div id="appView" class="hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="brand-pill">UtilityCases</span>
+        <span id="userBadge" class="user-badge"></span>
+        <span class="sla-note">SLA Status updates daily at midnight (00:00:00 window)</span>
+      </div>
+      <div class="topbar-right">
+        <select id="cscFilterSelect" class="select-compact hidden" title="Filter by CSC (RSG)">
+          <option value="ALL">All CSCs (RSG)</option>
+        </select>
+        <button type="button" class="btn btn-primary" id="openNewCaseBtn">+ New Case</button>
+        <button type="button" class="btn btn-secondary" id="refreshBtn">Refresh</button>
+        <button type="button" class="btn btn-ghost" id="logoutBtn">Sign Out</button>
       </div>
     </header>
 
-    <div id="apiConfigBox" class="banner" style="display:none;">
-      <div><strong>Google Apps Script Web App URL</strong> (saved in browser or hardcoded once in <code>API_URL</code>):</div>
-      <div class="api-bar">
-        <input id="apiUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
-        <button type="button" class="secondary" id="saveApiUrlBtn">Save &amp; Connect</button>
-      </div>
-    </div>
+    <main class="container">
+      <div id="globalBanner" class="alert hidden"></div>
 
-    <div class="card">
-      <h2>Register New Customer Case</h2>
-      <form id="caseForm">
-        <div class="grid">
-          <div>
-            <label for="name">Customer Name *</label>
-            <input id="name" name="name" placeholder="Full name" required />
+      <!-- SUMMARIZED DASHBOARD -->
+      <section class="dashboard-section">
+        <div class="section-header">
+          <h2>Summarized Dashboard</h2>
+          <span id="activeFilterLabel" class="muted">Showing all visible cases</span>
+        </div>
+
+        <div class="kpi-grid">
+          <button type="button" class="kpi-card active" data-filter-type="all">
+            <span class="kpi-label">Total Cases</span>
+            <strong class="kpi-value" id="kpiTotal">0</strong>
+          </button>
+          <button type="button" class="kpi-card" data-filter-type="open">
+            <span class="kpi-label">Unclosed / Open</span>
+            <strong class="kpi-value kpi-warn" id="kpiOpen">0</strong>
+          </button>
+          <button type="button" class="kpi-card" data-filter-type="breached">
+            <span class="kpi-label">SLA Breached</span>
+            <strong class="kpi-value kpi-danger" id="kpiBreached">0</strong>
+          </button>
+          <button type="button" class="kpi-card" data-filter-type="ontrack">
+            <span class="kpi-label">SLA On Track</span>
+            <strong class="kpi-value kpi-info" id="kpiOnTrack">0</strong>
+          </button>
+          <button type="button" class="kpi-card" data-filter-type="met">
+            <span class="kpi-label">SLA Met</span>
+            <strong class="kpi-value kpi-success" id="kpiMet">0</strong>
+          </button>
+        </div>
+
+        <div class="breakdown-grid">
+          <div class="panel">
+            <h3>By Case Type &amp; Escalation</h3>
+            <div id="breakdownCaseType" class="breakdown-list"></div>
+            <hr class="divider" />
+            <div id="breakdownEscalation" class="breakdown-list"></div>
           </div>
-          <div>
-            <label for="customerId">Customer ID *</label>
-            <input id="customerId" name="customerId" placeholder="Account or Meter ID" required />
+          <div class="panel">
+            <h3>By CSC (RSG) Summary</h3>
+            <div class="table-wrap compact-wrap">
+              <table class="data-table compact-table">
+                <thead>
+                  <tr>
+                    <th>RSG</th>
+                    <th>CSC Name</th>
+                    <th>Region</th>
+                    <th>Open</th>
+                    <th>Breached</th>
+                    <th>Total</th>
+                  </tr>
+                </thead>
+                <tbody id="cscSummaryBody"></tbody>
+              </table>
+            </div>
           </div>
-          <div>
-            <label for="phoneNumber">Phone Number *</label>
-            <input id="phoneNumber" name="phoneNumber" placeholder="Contact number" required />
-          </div>
-          <div>
-            <label for="address">Address *</label>
-            <input id="address" name="address" placeholder="Sub-city / District / Street" required />
-          </div>
-          <div>
-            <label for="caseType">Case Type *</label>
-            <select id="caseType" name="caseType" required>
-              <option value="Power Outage">Power Outage</option>
-              <option value="Meter Issue">Meter Issue</option>
-              <option value="Billing Inquiry">Billing Inquiry</option>
-              <option value="Voltage / Line Hazard">Voltage / Line Hazard</option>
-              <option value="New Connection">New Connection</option>
+        </div>
+      </section>
+
+      <!-- READ-ONLY CASE REGISTRY WITH ACTION BUTTONS -->
+      <section class="panel table-section">
+        <div class="table-toolbar">
+          <h2>Case Registry</h2>
+          <div class="toolbar-controls">
+            <input type="search" id="searchInput" class="input-search" placeholder="Search case ID, customer, phone, ID, RSG..." />
+            <select id="statusFilter" class="select-compact">
+              <option value="">All Statuses</option>
             </select>
-          </div>
-          <div>
-            <label for="status">Status</label>
-            <select id="status" name="status">
-              <option value="Open">Open</option>
-              <option value="In Progress">In Progress</option>
-              <option value="Resolved">Resolved</option>
-              <option value="Closed">Closed</option>
-            </select>
-          </div>
-          <div>
-            <label for="responsiblePerson">Responsible Person</label>
-            <input id="responsiblePerson" name="responsiblePerson" placeholder="Assigned technician / team" />
-          </div>
-          <div>
-            <label for="registeredBy">Registered By *</label>
-            <input id="registeredBy" name="registeredBy" placeholder="Staff member name" required />
+            <button type="button" class="btn btn-ghost btn-sm" id="clearFiltersBtn">Reset</button>
           </div>
         </div>
-        <div style="margin-top: 12px;">
-          <label for="description">Description *</label>
-          <textarea id="description" name="description" placeholder="Describe the customer issue, meter details, or location landmarks..." required></textarea>
+
+        <div class="table-wrap">
+          <table class="data-table" id="casesTable">
+            <thead>
+              <tr>
+                <th>Case ID</th>
+                <th>RSG / CSC</th>
+                <th>Customer</th>
+                <th>Case Type</th>
+                <th>Phone / Cust. ID</th>
+                <th>Status</th>
+                <th>Case Handler</th>
+                <th>Reported To</th>
+                <th>Registered</th>
+                <th>Due Date</th>
+                <th>SLA</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="casesTableBody"></tbody>
+          </table>
         </div>
-        <div style="margin-top: 12px; max-width: 200px;">
-          <button type="submit" id="submitBtn">Save Case</button>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL 1: NEW CASE REGISTRATION -->
+  <div id="newCaseModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="newCaseTitle">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3 id="newCaseTitle">New Case Registration</h3>
+        <button type="button" class="close-btn" data-close-modal="newCaseModal" aria-label="Close">&times;</button>
+      </div>
+      <form id="newCaseForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="ncRsgCode">CSC (RSG Code) *</label>
+            <select id="ncRsgCode" name="rsgCode" required></select>
+          </div>
+          <div class="form-group">
+            <label for="ncCaseType">Case Type *</label>
+            <select id="ncCaseType" name="caseType" required></select>
+          </div>
+          <div class="form-group">
+            <label for="ncCustomerId">Customer ID *</label>
+            <input id="ncCustomerId" name="customerId" type="text" inputmode="numeric" placeholder="e.g. 100003439649" required />
+          </div>
+          <div class="form-group">
+            <label for="ncPhone">Phone Number *</label>
+            <input id="ncPhone" name="phoneNumber" type="text" inputmode="tel" placeholder="e.g. 916586177" required />
+          </div>
+          <div class="form-group">
+            <label for="ncName">Customer Name *</label>
+            <input id="ncName" name="name" type="text" maxlength="100" required />
+          </div>
+          <div class="form-group">
+            <label for="ncAddress">Address / Location *</label>
+            <input id="ncAddress" name="address" type="text" maxlength="200" required />
+          </div>
+          <div class="form-group">
+            <label for="ncHandler">Case Handler *</label>
+            <select id="ncHandler" name="caseHandler" required></select>
+          </div>
+          <div class="form-group">
+            <label for="ncReportedTo">Report / Escalate To *</label>
+            <select id="ncReportedTo" name="reportedTo" required></select>
+          </div>
         </div>
-        <div id="formMsg" class="msg"></div>
+        <div class="form-group">
+          <label for="ncDescription">Case Description *</label>
+          <textarea id="ncDescription" name="description" rows="2" maxlength="1000" required></textarea>
+        </div>
+        <div class="form-group">
+          <label for="ncProgress">Initial Progress Report</label>
+          <input id="ncProgress" name="progressReport" type="text" maxlength="500" placeholder="Case registered and assigned to initial handler." />
+        </div>
+        <div id="newCaseError" class="alert alert-error hidden"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="newCaseModal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="submitNewCaseBtn">Register Case</button>
+        </div>
       </form>
     </div>
+  </div>
 
-    <div class="card">
-      <h2>Cases Directory</h2>
-      <div class="toolbar">
-        <input id="searchInput" placeholder="Search Case ID, Name, Customer ID, Phone, Address..." />
-        <select id="statusFilter">
-          <option value="All">All Statuses</option>
-          <option value="Open">Open</option>
-          <option value="In Progress">In Progress</option>
-          <option value="Resolved">Resolved</option>
-          <option value="Closed">Closed</option>
-        </select>
-        <select id="typeFilter">
-          <option value="All">All Case Types</option>
-          <option value="Power Outage">Power Outage</option>
-          <option value="Meter Issue">Meter Issue</option>
-          <option value="Billing Inquiry">Billing Inquiry</option>
-          <option value="Voltage / Line Hazard">Voltage / Line Hazard</option>
-          <option value="New Connection">New Connection</option>
-        </select>
-        <button type="button" class="secondary" id="refreshBtn">Refresh</button>
-        <span class="stats" id="caseCount">0 cases</span>
+  <!-- MODAL 2: UPDATE CASE STATE & CASE HANDLER (BUTTON-DRIVEN) -->
+  <div id="updateStateModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="updateStateTitle">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3 id="updateStateTitle">Update Case State &amp; Handler</h3>
+        <button type="button" class="close-btn" data-close-modal="updateStateModal" aria-label="Close">&times;</button>
       </div>
+      <form id="updateStateForm">
+        <input type="hidden" id="usCaseId" name="caseId" />
+        <div class="case-summary-strip" id="usCaseMeta"></div>
 
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Case ID</th>
-              <th>Customer</th>
-              <th>Customer ID</th>
-              <th>Phone</th>
-              <th>Address</th>
-              <th>Case Type</th>
-              <th>Description</th>
-              <th>Status</th>
-              <th>Responsible Person</th>
-              <th>Registered By</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody id="casesBody">
-            <tr><td colspan="11">Loading cases...</td></tr>
-          </tbody>
-        </table>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="usStatus">New Case State / Status *</label>
+            <select id="usStatus" name="status" required></select>
+          </div>
+          <div class="form-group">
+            <label for="usHandler">Case Handler *</label>
+            <select id="usHandler" name="caseHandler" required></select>
+          </div>
+          <div class="form-group">
+            <label for="usReportedBy">Reported By *</label>
+            <input id="usReportedBy" name="reportedBy" type="text" maxlength="80" required />
+          </div>
+          <div class="form-group">
+            <label for="usReportedTo">Reported / Escalated To *</label>
+            <select id="usReportedTo" name="reportedTo" required></select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="usProgress">Progress Report Description *</label>
+          <textarea id="usProgress" name="progressReport" rows="3" maxlength="1000" placeholder="Describe field findings, actions taken, or escalation details..." required></textarea>
+        </div>
+
+        <div id="updateStateError" class="alert alert-error hidden"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="updateStateModal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="submitStateBtn">Save State &amp; Log History</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: CASE STATE HISTORY TIMELINE -->
+  <div id="historyModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3 id="historyTitle">Case State &amp; Escalation History</h3>
+        <button type="button" class="close-btn" data-close-modal="historyModal" aria-label="Close">&times;</button>
+      </div>
+      <div id="historyBody" class="history-list"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="historyModal">Close</button>
       </div>
     </div>
   </div>
 
-  <script>
-    // Paste your deployed Google Apps Script Web App URL in this ONE place only:
-    const DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycbzju0gzvUJusY-do7AEmdHuQR3gfLk7Pn8HgbZPy3qqXpMoZS5C2HfhfH4NLLuvHYgt/exec";
-
-    const STORAGE_KEY = "utility_cases_api_url";
-    let allCases = [];
-
-    function getApiUrl() {
-      const saved = (localStorage.getItem(STORAGE_KEY) || "").trim();
-      return (DEFAULT_API_URL || saved).trim();
-    }
-
-    function isValidApiUrl(url) {
-      return /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec(\?.*)?$/i.test(url);
-    }
-
-    function syncConfigUi() {
-      const url = getApiUrl();
-      const box = document.getElementById("apiConfigBox");
-      const input = document.getElementById("apiUrlInput");
-      input.value = url;
-      box.style.display = isValidApiUrl(url) ? "none" : "block";
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? "").replace(/[&<>"']/g, m => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
-    }
-
-    async function fetchCases() {
-      const tbody = document.getElementById("casesBody");
-      const apiUrl = getApiUrl();
-
-      if (!isValidApiUrl(apiUrl)) {
-        syncConfigUi();
-        tbody.innerHTML = `<tr><td colspan="11">Paste your Google Apps Script Web App URL in the box above (or set <code>DEFAULT_API_URL</code> once in <code>index.html</code>) to load cases.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = `<tr><td colspan="11">Loading cases...</td></tr>`;
-      try {
-        const res = await fetch(apiUrl);
-        const json = await res.json();
-        if (json.status === "success") {
-          allCases = (json.data || []).reverse();
-          renderCases();
-        } else {
-          tbody.innerHTML = `<tr><td colspan="11">Error: ${escapeHtml(json.message)}</td></tr>`;
-        }
-      } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="11">Network error: ${escapeHtml(err.message)}</td></tr>`;
-      }
-    }
-
-    function getFilteredCases() {
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      const statusVal = document.getElementById("statusFilter").value;
-      const typeVal = document.getElementById("typeFilter").value;
-
-      return allCases.filter(c => {
-        const matchesStatus = statusVal === "All" || c.status === statusVal;
-        const matchesType = typeVal === "All" || c.caseType === typeVal;
-        const matchesQuery = !q || [
-          c.caseId, c.name, c.customerId, c.phoneNumber,
-          c.address, c.caseType, c.description, c.status,
-          c.responsiblePerson, c.registeredBy
-        ].some(v => String(v ?? "").toLowerCase().includes(q));
-        return matchesStatus && matchesType && matchesQuery;
-      });
-    }
-
-    function renderCases() {
-      const tbody = document.getElementById("casesBody");
-      const filtered = getFilteredCases();
-      document.getElementById("caseCount").textContent = `${filtered.length} case${filtered.length === 1 ? "" : "s"}`;
-
-      if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="11">No matching cases found.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = filtered.map(c => `
-        <tr data-case-id="${escapeHtml(c.caseId)}">
-          <td><strong>${escapeHtml(c.caseId)}</strong></td>
-          <td>${escapeHtml(c.name)}</td>
-          <td>${escapeHtml(c.customerId)}</td>
-          <td>${escapeHtml(c.phoneNumber)}</td>
-          <td>${escapeHtml(c.address)}</td>
-          <td><span class="badge">${escapeHtml(c.caseType)}</span></td>
-          <td style="min-width:180px;">${escapeHtml(c.description)}</td>
-          <td>
-            <select class="row-status" style="min-width:120px;">
-              ${["Open", "In Progress", "Resolved", "Closed"].map(s =>
-                `<option value="${s}" ${c.status === s ? "selected" : ""}>${s}</option>`
-              ).join("")}
-            </select>
-          </td>
-          <td><input class="row-assignee" style="min-width:130px;" value="${escapeHtml(c.responsiblePerson)}" /></td>
-          <td>${escapeHtml(c.registeredBy)}</td>
-          <td><button type="button" class="secondary" onclick="updateRow(this, '${escapeHtml(c.caseId)}')">Update</button></td>
-        </tr>
-      `).join("");
-    }
-
-    async function updateRow(btn, caseId) {
-      const apiUrl = getApiUrl();
-      if (!isValidApiUrl(apiUrl)) {
-        alert("Please set a valid Google Apps Script Web App URL first.");
-        return;
-      }
-
-      const tr = btn.closest("tr");
-      const status = tr.querySelector(".row-status").value;
-      const responsiblePerson = tr.querySelector(".row-assignee").value.trim();
-      btn.disabled = true;
-      btn.textContent = "Saving...";
-
-      try {
-        const res = await fetch(apiUrl, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "update", caseId, status, responsiblePerson })
-        });
-        const json = await res.json();
-        if (json.status === "success") {
-          const target = allCases.find(item => item.caseId === caseId);
-          if (target) {
-            target.status = status;
-            target.responsiblePerson = responsiblePerson;
-          }
-          btn.textContent = "Updated";
-        } else {
-          alert(json.message || "Update failed");
-          btn.textContent = "Update";
-        }
-      } catch (err) {
-        alert("Network error: " + err.message);
-        btn.textContent = "Update";
-      } finally {
-        btn.disabled = false;
-        setTimeout(() => { btn.textContent = "Update"; }, 1200);
-      }
-    }
-
-    document.getElementById("caseForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const btn = document.getElementById("submitBtn");
-      const msg = document.getElementById("formMsg");
-      const apiUrl = getApiUrl();
-      msg.className = "msg";
-
-      if (!isValidApiUrl(apiUrl)) {
-        msg.classList.add("err");
-        msg.textContent = "Please set a valid Google Apps Script Web App URL first.";
-        syncConfigUi();
-        return;
-      }
-
-      btn.disabled = true;
-      msg.textContent = "Saving case...";
-
-      const payload = {
-        action: "create",
-        name: document.getElementById("name").value.trim(),
-        customerId: document.getElementById("customerId").value.trim(),
-        phoneNumber: document.getElementById("phoneNumber").value.trim(),
-        address: document.getElementById("address").value.trim(),
-        caseType: document.getElementById("caseType").value,
-        status: document.getElementById("status").value,
-        responsiblePerson: document.getElementById("responsiblePerson").value.trim(),
-        registeredBy: document.getElementById("registeredBy").value.trim(),
-        description: document.getElementById("description").value.trim()
-      };
-
-      try {
-        const res = await fetch(apiUrl, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
-        const json = await res.json();
-        if (json.status === "success") {
-          msg.classList.add("ok");
-          msg.textContent = `Saved ${json.data.caseId}`;
-          e.target.reset();
-          await fetchCases();
-        } else {
-          msg.classList.add("err");
-          msg.textContent = `Error: ${json.message}`;
-        }
-      } catch (err) {
-        msg.classList.add("err");
-        msg.textContent = `Network error: ${err.message}`;
-      } finally {
-        btn.disabled = false;
-      }
-    });
-
-    document.getElementById("toggleApiBtn").addEventListener("click", () => {
-      const box = document.getElementById("apiConfigBox");
-      box.style.display = box.style.display === "none" ? "block" : "none";
-    });
-
-    document.getElementById("saveApiUrlBtn").addEventListener("click", () => {
-      const val = document.getElementById("apiUrlInput").value.trim();
-      if (!isValidApiUrl(val)) {
-        alert("Please enter a valid Apps Script Web App URL ending in /exec");
-        return;
-      }
-      localStorage.setItem(STORAGE_KEY, val);
-      syncConfigUi();
-      fetchCases();
-    });
-
-    document.getElementById("exportCsvBtn").addEventListener("click", () => {
-      const rows = getFilteredCases();
-      if (!rows.length) {
-        alert("No cases to export.");
-        return;
-      }
-      const headers = [
-        "caseId", "name", "address", "caseType", "phoneNumber",
-        "customerId", "description", "status", "responsiblePerson", "registeredBy"
-      ];
-      const csvLines = [
-        headers.join(","),
-        ...rows.map(r => headers.map(h => `"${String(r[h] ?? "").replace(/"/g, '""')}"`).join(","))
-      ];
-      const blob = new Blob([csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
-      link.download = `utility_cases_${new Date().toISOString().slice(0, 10)}.csv`;
-      link.click();
-    });
-
-    document.getElementById("searchInput").addEventListener("input", renderCases);
-    document.getElementById("statusFilter").addEventListener("change", renderCases);
-    document.getElementById("typeFilter").addEventListener("change", renderCases);
-    document.getElementById("refreshBtn").addEventListener("click", fetchCases);
-
-    syncConfigUi();
-    fetchCases();
-  </script>
+  <script src="app.js"></script>
 </body>
 </html>
