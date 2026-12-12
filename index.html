@@ -139,22 +139,41 @@
       background: #fef3c7;
       border: 1px solid #f59e0b;
       color: #92400e;
-      padding: 10px 14px;
+      padding: 12px 14px;
       border-radius: 6px;
       font-size: 13px;
       margin-bottom: 16px;
+    }
+    .api-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .api-bar input {
+      flex: 1;
+      min-width: 280px;
+      background: #fff;
     }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <h1>Electric Utility Customer Case Management</h1>
-      <button type="button" class="secondary" id="exportCsvBtn">Export CSV</button>
+      <h1>EEU Digital Media Case Management</h1>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="secondary" id="toggleApiBtn">API Settings</button>
+        <button type="button" class="secondary" id="exportCsvBtn">Export CSV</button>
+      </div>
     </header>
 
-    <div id="configBanner" class="banner" style="display:none;">
-      Setup required: Open <code>index.html</code> and replace <code>PASTE_YOUR_WEB_APP_URL_HERE</code> with your deployed Google Apps Script Web App URL.
+    <div id="apiConfigBox" class="banner" style="display:none;">
+      <div><strong>Google Apps Script Web App URL</strong> (saved in browser or hardcoded once in <code>API_URL</code>):</div>
+      <div class="api-bar">
+        <input id="apiUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+        <button type="button" class="secondary" id="saveApiUrlBtn">Save &amp; Connect</button>
+      </div>
     </div>
 
     <div class="card">
@@ -265,12 +284,27 @@
   </div>
 
   <script>
-    // Replace with your deployed Google Apps Script Web App URL
-    const API_URL = "PASTE_YOUR_WEB_APP_URL_HERE";
+    // Paste your deployed Google Apps Script Web App URL in this ONE place only:
+    const DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycbzju0gzvUJusY-do7AEmdHuQR3gfLk7Pn8HgbZPy3qqXpMoZS5C2HfhfH4NLLuvHYgt/exec";
+
+    const STORAGE_KEY = "utility_cases_api_url";
     let allCases = [];
 
-    if (API_URL === "https://script.google.com/macros/s/AKfycbzju0gzvUJusY-do7AEmdHuQR3gfLk7Pn8HgbZPy3qqXpMoZS5C2HfhfH4NLLuvHYgt/exec") {
-      document.getElementById("configBanner").style.display = "block";
+    function getApiUrl() {
+      const saved = (localStorage.getItem(STORAGE_KEY) || "").trim();
+      return (DEFAULT_API_URL || saved).trim();
+    }
+
+    function isValidApiUrl(url) {
+      return /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec(\?.*)?$/i.test(url);
+    }
+
+    function syncConfigUi() {
+      const url = getApiUrl();
+      const box = document.getElementById("apiConfigBox");
+      const input = document.getElementById("apiUrlInput");
+      input.value = url;
+      box.style.display = isValidApiUrl(url) ? "none" : "block";
     }
 
     function escapeHtml(str) {
@@ -281,14 +315,17 @@
 
     async function fetchCases() {
       const tbody = document.getElementById("casesBody");
-      if (API_URL === "https://script.google.com/macros/s/AKfycbzju0gzvUJusY-do7AEmdHuQR3gfLk7Pn8HgbZPy3qqXpMoZS5C2HfhfH4NLLuvHYgt/exec") {
-        tbody.innerHTML = `<tr><td colspan="11">Configure <code>API_URL</code> in <code>index.html</code> to load cases from Google Sheets.</td></tr>`;
+      const apiUrl = getApiUrl();
+
+      if (!isValidApiUrl(apiUrl)) {
+        syncConfigUi();
+        tbody.innerHTML = `<tr><td colspan="11">Paste your Google Apps Script Web App URL in the box above (or set <code>DEFAULT_API_URL</code> once in <code>index.html</code>) to load cases.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = `<tr><td colspan="11">Loading cases...</td></tr>`;
       try {
-        const res = await fetch(API_URL);
+        const res = await fetch(apiUrl);
         const json = await res.json();
         if (json.status === "success") {
           allCases = (json.data || []).reverse();
@@ -352,6 +389,12 @@
     }
 
     async function updateRow(btn, caseId) {
+      const apiUrl = getApiUrl();
+      if (!isValidApiUrl(apiUrl)) {
+        alert("Please set a valid Google Apps Script Web App URL first.");
+        return;
+      }
+
       const tr = btn.closest("tr");
       const status = tr.querySelector(".row-status").value;
       const responsiblePerson = tr.querySelector(".row-assignee").value.trim();
@@ -359,7 +402,7 @@
       btn.textContent = "Saving...";
 
       try {
-        const res = await fetch(API_URL, {
+        const res = await fetch(apiUrl, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({ action: "update", caseId, status, responsiblePerson })
@@ -389,11 +432,13 @@
       e.preventDefault();
       const btn = document.getElementById("submitBtn");
       const msg = document.getElementById("formMsg");
+      const apiUrl = getApiUrl();
       msg.className = "msg";
 
-      if (API_URL === "PASTE_YOUR_WEB_APP_URL_HERE") {
+      if (!isValidApiUrl(apiUrl)) {
         msg.classList.add("err");
-        msg.textContent = "Please set your Google Apps Script Web App URL in index.html first.";
+        msg.textContent = "Please set a valid Google Apps Script Web App URL first.";
+        syncConfigUi();
         return;
       }
 
@@ -414,7 +459,7 @@
       };
 
       try {
-        const res = await fetch(API_URL, {
+        const res = await fetch(apiUrl, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payload)
@@ -437,6 +482,22 @@
       }
     });
 
+    document.getElementById("toggleApiBtn").addEventListener("click", () => {
+      const box = document.getElementById("apiConfigBox");
+      box.style.display = box.style.display === "none" ? "block" : "none";
+    });
+
+    document.getElementById("saveApiUrlBtn").addEventListener("click", () => {
+      const val = document.getElementById("apiUrlInput").value.trim();
+      if (!isValidApiUrl(val)) {
+        alert("Please enter a valid Apps Script Web App URL ending in /exec");
+        return;
+      }
+      localStorage.setItem(STORAGE_KEY, val);
+      syncConfigUi();
+      fetchCases();
+    });
+
     document.getElementById("exportCsvBtn").addEventListener("click", () => {
       const rows = getFilteredCases();
       if (!rows.length) {
@@ -451,7 +512,7 @@
         headers.join(","),
         ...rows.map(r => headers.map(h => `"${String(r[h] ?? "").replace(/"/g, '""')}"`).join(","))
       ];
-      const blob = new Blob([csvLines.join("\\n")], { type: "text/csv;charset=utf-8;" });
+      const blob = new Blob([csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
       const link = document.createElement("a");
       link.href = URL.createObjectURL(blob);
       link.download = `utility_cases_${new Date().toISOString().slice(0, 10)}.csv`;
@@ -463,6 +524,7 @@
     document.getElementById("typeFilter").addEventListener("change", renderCases);
     document.getElementById("refreshBtn").addEventListener("click", fetchCases);
 
+    syncConfigUi();
     fetchCases();
   </script>
 </body>
