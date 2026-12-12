@@ -1,10 +1,142 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>My GitHub Site</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Practice Website</title>
+  <style>
+    /* Basic Reset & Typography */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6;
+      color: #1e293b;
+      background-color: #f8fafc;
+    }
+
+    /* Navigation Bar */
+    header {
+      background: #ffffff;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .logo {
+      font-weight: 700;
+      font-size: 1.25rem;
+      color: #0f172a;
+    }
+    nav a {
+      margin-left: 1.5rem;
+      text-decoration: none;
+      color: #475569;
+      font-weight: 500;
+    }
+    nav a:hover {
+      color: #2563eb;
+    }
+
+    /* Hero Section */
+    .hero {
+      max-width: 800px;
+      margin: 4rem auto;
+      padding: 0 1.5rem;
+      text-align: center;
+    }
+    .hero h1 {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+      color: #0f172a;
+    }
+    .hero p {
+      font-size: 1.125rem;
+      color: #475569;
+      margin-bottom: 2rem;
+    }
+    .btn {
+      display: inline-block;
+      background: #2563eb;
+      color: #ffffff;
+      padding: 0.75rem 1.5rem;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .btn:hover {
+      background: #1d4ed8;
+    }
+
+    /* Cards Grid */
+    .grid {
+      max-width: 900px;
+      margin: 3rem auto;
+      padding: 0 1.5rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+    }
+    .card {
+      background: #ffffff;
+      padding: 1.5rem;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+    }
+    .card h3 {
+      margin-bottom: 0.5rem;
+      color: #0f172a;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 2rem;
+      color: #64748b;
+      font-size: 0.875rem;
+      margin-top: 4rem;
+    }
+  </style>
 </head>
 <body>
-  <h1>Hello, World!</h1>
-  <p>Hosted for free with GitHub Pages.</p>
+
+  <header>
+    <div class="logo">YourName</div>
+    <nav>
+      <a href="#about">About</a>
+      <a href="#projects">Projects</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <h1>Welcome to My Website</h1>
+    <p>I am learning how to design, build, and host websites from scratch using GitHub Pages.</p>
+    <a href="#projects" class="btn">See My Work</a>
+  </section>
+
+  <section id="projects" class="grid">
+    <div class="card">
+      <h3>Project One</h3>
+      <p>A brief description of something I built or am currently working on.</p>
+    </div>
+    <div class="card">
+      <h3>Project Two</h3>
+      <p>Another highlight, skill, or service that I want visitors to notice.</p>
+    </div>
+    <div class="card">
+      <h3>Project Three</h3>
+      <p>A third card showing how CSS Grid automatically aligns boxes side-by-side.</p>
+    </div>
+  </section>
+
+  <footer>
+    <p>&copy; 2026 YourName. Built and hosted on GitHub.</p>
+  </footer>
+
 </body>
 </html>
