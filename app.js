@@ -1,5 +1,5 @@
 // Replace with your deployed Google Apps Script Web App (/exec) URL
-const API_URL = "https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec";
+const API_URL = "https://script.google.com/macros/s/AKfycbzju0gzvUJusY-do7AEmdHuQR3gfLk7Pn8HgbZPy3qqXpMoZS5C2HfhfH4NLLuvHYgt/exec";
 const TOKEN_KEY = "utilityCasesToken";
 const USER_KEY = "utilityCasesUser";
 
