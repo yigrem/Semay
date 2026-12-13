@@ -3,262 +3,816 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>UtilityCases — Customer Case &amp; SLA Portal</title>
+  <title>EEU Customer Case Management — Customer Case Tool</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <!-- LOGIN VIEW -->
-  <section id="loginView" class="auth-wrapper">
-    <div class="auth-card">
-      <div class="brand-badge">UTILITY CASES PORTAL</div>
-      <h1>Sign In</h1>
-      <p class="muted">Sign in with your assigned credentials to manage cases, escalations, and SLA summaries.</p>
-      <form id="loginForm">
-        <div class="form-group">
+  <section id="loginView" class="login-shell">
+    <div class="login-card">
+      <div class="brand-header">
+        <div id="loginLogoBadge" class="brand-badge">EEU</div>
+        <div>
+          <h1 id="loginPortalTitle">EEU Customer Case Management</h1>
+          <p id="loginPortalSubtitle" class="brand-subtitle">Customer Case Tool · v2</p>
+        </div>
+      </div>
+
+      <form id="loginForm" class="stack-gap">
+        <div class="field-group">
           <label for="loginUsername">Username</label>
-          <input id="loginUsername" name="username" type="text" autocomplete="username" required />
+          <input id="loginUsername" name="username" type="text" autocomplete="username" placeholder="e.g. yigrem, seble, agent1" required />
         </div>
-        <div class="form-group">
+
+        <div class="field-group">
           <label for="loginPassword">Password</label>
-          <input id="loginPassword" name="password" type="password" autocomplete="current-password" required />
+          <input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required />
         </div>
-        <div id="loginError" class="alert alert-error hidden"></div>
-        <button type="submit" class="btn btn-primary full-width" id="loginBtn">Sign In</button>
+
+        <div id="loginError" class="alert alert-error hidden" role="alert"></div>
+
+        <button id="loginSubmitBtn" type="submit" class="btn btn-primary btn-full">Sign In</button>
       </form>
+
+      <div class="login-footer">
+        <span>4-Tier RBAC: Guest · Agent · Sub Admin · Administrator</span>
+        <span>Default Reset: <code>Eeu@123</code></span>
+      </div>
     </div>
   </section>
 
-  <!-- MAIN WORKSPACE -->
-  <div id="appView" class="hidden">
+  <!-- MAIN WORKSPACE VIEW -->
+  <div id="appView" class="app-shell hidden">
+    <!-- TOP HEADER -->
     <header class="topbar">
       <div class="topbar-left">
-        <span class="brand-pill">UtilityCases</span>
-        <span id="userBadge" class="user-badge"></span>
-        <span class="sla-note">SLA Status updates daily at midnight (00:00:00 window)</span>
+        <button id="mobileNavToggle" type="button" class="icon-btn mobile-only" aria-label="Toggle navigation">☰</button>
+        <div class="brand-inline">
+          <div id="topLogoBadge" class="brand-badge sm">EEU</div>
+          <div>
+            <div id="topPortalTitle" class="topbar-title">EEU Customer Case Management</div>
+            <div id="topPortalSubtitle" class="topbar-sub">Customer Case Tool</div>
+          </div>
+        </div>
       </div>
+
+      <div class="topbar-center">
+        <nav id="mainNav" class="nav-tabs" aria-label="Primary pages">
+          <button type="button" class="nav-btn active" data-page="home">Home</button>
+          <button type="button" class="nav-btn" data-page="report">Report</button>
+          <button type="button" class="nav-btn" data-page="info">Info</button>
+          <button type="button" class="nav-btn" data-page="profile">Profile</button>
+          <button type="button" class="nav-btn role-admin-only hidden" data-page="settings">Settings</button>
+          <button type="button" class="nav-btn" data-page="about">About</button>
+        </nav>
+      </div>
+
       <div class="topbar-right">
-        <select id="cscFilterSelect" class="select-compact hidden" title="Filter by CSC (RSG)">
-          <option value="ALL">All CSCs (RSG)</option>
-        </select>
-        <button type="button" class="btn btn-primary" id="openNewCaseBtn">+ New Case</button>
-        <button type="button" class="btn btn-secondary" id="refreshBtn">Refresh</button>
-        <button type="button" class="btn btn-ghost" id="logoutBtn">Sign Out</button>
+        <div class="csc-filter-wrap">
+          <label for="cscScopeSelect" class="sr-only">CSC Scope</label>
+          <select id="cscScopeSelect" class="select-compact" title="Filter by CSC (RSG)">
+            <option value="ALL">All CSCs (ALL)</option>
+          </select>
+        </div>
+
+        <button id="refreshDataBtn" type="button" class="btn btn-ghost btn-sm" title="Refresh data from Google Sheets">↻ Refresh</button>
+
+        <div class="user-pill">
+          <span id="topUserAvatar" class="user-avatar">👤</span>
+          <div class="user-meta">
+            <span id="topUserName" class="user-name">User</span>
+            <span id="topUserRoleRsg" class="user-role">Role · RSG</span>
+          </div>
+        </div>
+
+        <button id="logoutBtn" type="button" class="btn btn-outline btn-sm">Sign Out</button>
       </div>
     </header>
 
-    <main class="container">
-      <div id="globalBanner" class="alert hidden"></div>
+    <!-- PASSWORD RESET ENFORCEMENT BANNER -->
+    <div id="forcePasswordBanner" class="force-banner hidden">
+      <div>
+        <strong>Password Change Required:</strong> Your account is using a temporary or reset password (<code>Eeu@123</code>). Please update your password in <strong>Profile</strong>.
+      </div>
+      <button type="button" id="goToProfilePasswordBtn" class="btn btn-warning btn-sm">Change Password Now</button>
+    </div>
 
-      <!-- SUMMARIZED DASHBOARD -->
-      <section class="dashboard-section">
-        <div class="section-header">
-          <h2>Summarized Dashboard</h2>
-          <span id="activeFilterLabel" class="muted">Showing all visible cases</span>
-        </div>
+    <!-- GLOBAL TOAST / STATUS MESSAGE -->
+    <div id="globalToast" class="toast hidden" role="status"></div>
 
-        <div class="kpi-grid">
-          <button type="button" class="kpi-card active" data-filter-type="all">
-            <span class="kpi-label">Total Cases</span>
-            <strong class="kpi-value" id="kpiTotal">0</strong>
-          </button>
-          <button type="button" class="kpi-card" data-filter-type="open">
-            <span class="kpi-label">Unclosed / Open</span>
-            <strong class="kpi-value kpi-warn" id="kpiOpen">0</strong>
-          </button>
-          <button type="button" class="kpi-card" data-filter-type="breached">
-            <span class="kpi-label">SLA Breached</span>
-            <strong class="kpi-value kpi-danger" id="kpiBreached">0</strong>
-          </button>
-          <button type="button" class="kpi-card" data-filter-type="ontrack">
-            <span class="kpi-label">SLA On Track</span>
-            <strong class="kpi-value kpi-info" id="kpiOnTrack">0</strong>
-          </button>
-          <button type="button" class="kpi-card" data-filter-type="met">
-            <span class="kpi-label">SLA Met</span>
-            <strong class="kpi-value kpi-success" id="kpiMet">0</strong>
-          </button>
-        </div>
-
-        <div class="breakdown-grid">
-          <div class="panel">
-            <h3>By Case Type &amp; Escalation</h3>
-            <div id="breakdownCaseType" class="breakdown-list"></div>
-            <hr class="divider" />
-            <div id="breakdownEscalation" class="breakdown-list"></div>
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="main-container">
+      <!-- ==================== PAGE 1: HOME ==================== -->
+      <section id="page-home" class="page-section active">
+        <div class="page-head">
+          <div>
+            <h2>Case Operations Dashboard</h2>
+            <p class="muted">Real-time summary by SLA, Case Status, Case Type, Case Handler, and CSC (`EEU-000001` IDs).</p>
           </div>
-          <div class="panel">
-            <h3>By CSC (RSG) Summary</h3>
-            <div class="table-wrap compact-wrap">
-              <table class="data-table compact-table">
-                <thead>
-                  <tr>
-                    <th>RSG</th>
-                    <th>CSC Name</th>
-                    <th>Region</th>
-                    <th>Open</th>
-                    <th>Breached</th>
-                    <th>Total</th>
-                  </tr>
-                </thead>
-                <tbody id="cscSummaryBody"></tbody>
-              </table>
+          <div class="page-actions">
+            <button id="openNewCaseBtn" type="button" class="btn btn-primary role-write-only hidden">+ New Case</button>
+          </div>
+        </div>
+
+        <!-- KPI SUMMARY CARDS -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Total Cases</span>
+            <strong id="kpiTotalCases" class="kpi-value">0</strong>
+            <span id="kpiScopeNote" class="kpi-sub">Active scope</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Open / Unclosed</span>
+            <strong id="kpiOpenCases" class="kpi-value text-info">0</strong>
+            <span id="kpiClosedCasesNote" class="kpi-sub">0 closed/resolved</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">SLA On Track</span>
+            <strong id="kpiSlaOnTrack" class="kpi-value text-success">0</strong>
+            <span class="kpi-sub">Within SLA due date</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">SLA Breached</span>
+            <strong id="kpiSlaBreached" class="kpi-value text-danger">0</strong>
+            <span class="kpi-sub">Past due date</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">SLA Met</span>
+            <strong id="kpiSlaMet" class="kpi-value text-muted">0</strong>
+            <span class="kpi-sub">Completed within SLA</span>
+          </div>
+        </div>
+
+        <!-- BREAKDOWN PANELS: SLA, CASE STATUS, CASE TYPE, BY CASE HANDLER, BY CSC -->
+        <div class="breakdown-grid">
+          <div class="card">
+            <h3>By SLA &amp; Case Status</h3>
+            <div id="breakdownStatusSla" class="chip-list"></div>
+          </div>
+          <div class="card">
+            <h3>By Case Type</h3>
+            <div id="breakdownCaseType" class="chip-list"></div>
+          </div>
+          <div class="card">
+            <h3>By Case Handler</h3>
+            <div id="breakdownHandler" class="chip-list"></div>
+          </div>
+          <div class="card">
+            <h3>By CSC (RSG)</h3>
+            <div id="breakdownCsc" class="chip-list"></div>
+          </div>
+        </div>
+
+        <!-- CASE LIST TABLE CARD -->
+        <div class="card">
+          <div class="card-toolbar">
+            <div>
+              <h3>Case List</h3>
+              <p class="muted sm-text">Search by Case ID (`EEU-000001`), CRM #, Customer ID, phone, name, or handler.</p>
+            </div>
+            <div class="filter-row">
+              <input id="homeSearchInput" type="search" class="input-compact" placeholder="Search cases, CRM #, customer..." />
+              <select id="homeStatusFilter" class="select-compact">
+                <option value="">All Statuses</option>
+              </select>
+              <select id="homeSlaFilter" class="select-compact">
+                <option value="">All SLA</option>
+                <option value="On Track">On Track</option>
+                <option value="Breached">Breached</option>
+                <option value="Met">Met</option>
+              </select>
+              <select id="homeTypeFilter" class="select-compact">
+                <option value="">All Case Types</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table" id="homeCasesTable">
+              <thead>
+                <tr>
+                  <th>Case ID</th>
+                  <th>CSC</th>
+                  <th>Customer</th>
+                  <th>Customer ID</th>
+                  <th>CRM #</th>
+                  <th>Case Type</th>
+                  <th>Status</th>
+                  <th>SLA</th>
+                  <th>Handler</th>
+                  <th>Escalated To</th>
+                  <th>Due Date</th>
+                  <th>Media</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="homeCasesTbody">
+                <tr><td colspan="13" class="empty-cell">Loading cases...</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="pagination-bar">
+            <span id="homePaginationInfo" class="muted sm-text">Showing 0 of 0</span>
+            <div class="pagination-btns">
+              <button id="homePrevPageBtn" type="button" class="btn btn-outline btn-sm">Previous</button>
+              <button id="homeNextPageBtn" type="button" class="btn btn-outline btn-sm">Next</button>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- READ-ONLY CASE REGISTRY WITH ACTION BUTTONS -->
-      <section class="panel table-section">
-        <div class="table-toolbar">
-          <h2>Case Registry</h2>
-          <div class="toolbar-controls">
-            <input type="search" id="searchInput" class="input-search" placeholder="Search case ID, customer, phone, ID, RSG..." />
-            <select id="statusFilter" class="select-compact">
-              <option value="">All Statuses</option>
-            </select>
-            <button type="button" class="btn btn-ghost btn-sm" id="clearFiltersBtn">Reset</button>
+      <!-- ==================== PAGE 2: REPORT ==================== -->
+      <section id="page-report" class="page-section hidden">
+        <div class="page-head">
+          <div>
+            <h2>Operational Report &amp; Export</h2>
+            <p class="muted">Filter cases across SLA, Case Type, CSC, Handler, Registered By, Reported To, Customer, and dates, then export CSV or Excel (.xlsx).</p>
+          </div>
+          <div class="page-actions">
+            <button id="resetReportFiltersBtn" type="button" class="btn btn-outline btn-sm">Clear Filters</button>
+            <button id="exportReportCsvBtn" type="button" class="btn btn-secondary btn-sm">Export CSV</button>
+            <button id="exportReportXlsxBtn" type="button" class="btn btn-primary btn-sm">Export Excel (.xls)</button>
           </div>
         </div>
 
-        <div class="table-wrap">
-          <table class="data-table" id="casesTable">
-            <thead>
-              <tr>
-                <th>Case ID</th>
-                <th>RSG / CSC</th>
-                <th>Customer</th>
-                <th>Case Type</th>
-                <th>Phone / Cust. ID</th>
-                <th>Status</th>
-                <th>Case Handler</th>
-                <th>Reported To</th>
-                <th>Registered</th>
-                <th>Due Date</th>
-                <th>SLA</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody id="casesTableBody"></tbody>
-          </table>
+        <div class="card">
+          <div class="report-filters-grid">
+            <div class="field-group">
+              <label for="repSla">Case SLA</label>
+              <select id="repSla">
+                <option value="">All SLA</option>
+                <option value="On Track">On Track</option>
+                <option value="Breached">Breached</option>
+                <option value="Met">Met</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="repCaseType">Case Type</label>
+              <select id="repCaseType">
+                <option value="">All Case Types</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="repCsc">CSC (RSG)</label>
+              <select id="repCsc">
+                <option value="">All CSCs</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="repHandler">Case Handler</label>
+              <select id="repHandler">
+                <option value="">All Handlers</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="repRegisteredBy">Registered By</label>
+              <select id="repRegisteredBy">
+                <option value="">All Registrars</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="repReportedTo">Reported To</label>
+              <select id="repReportedTo">
+                <option value="">All Escalation Targets</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="repCustomer">Customer (Name / ID / Phone / CRM #)</label>
+              <input id="repCustomer" type="text" placeholder="Search customer or CRM #" />
+            </div>
+
+            <div class="field-group">
+              <label for="repRegDate">Registered Date</label>
+              <input id="repRegDate" type="date" />
+            </div>
+
+            <div class="field-group">
+              <label for="repDueDate">Due Date</label>
+              <input id="repDueDate" type="date" />
+            </div>
+
+            <div class="field-group">
+              <label for="repDateFrom">Custom Range From</label>
+              <input id="repDateFrom" type="date" />
+            </div>
+
+            <div class="field-group">
+              <label for="repDateTo">Custom Range To</label>
+              <input id="repDateTo" type="date" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-toolbar">
+            <div>
+              <h3>Filtered Report Results</h3>
+              <p id="reportSummaryText" class="muted sm-text">0 matching records</p>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table" id="reportTable">
+              <thead>
+                <tr>
+                  <th>Case ID</th>
+                  <th>CSC</th>
+                  <th>Customer Name</th>
+                  <th>Customer ID</th>
+                  <th>Phone</th>
+                  <th>CRM #</th>
+                  <th>Case Type</th>
+                  <th>Status</th>
+                  <th>SLA</th>
+                  <th>Handler</th>
+                  <th>Reported To</th>
+                  <th>Registered By</th>
+                  <th>Reg. Date</th>
+                  <th>Due Date</th>
+                </tr>
+              </thead>
+              <tbody id="reportTbody">
+                <tr><td colspan="14" class="empty-cell">No matching records.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE 3: INFO (CSC & EMPLOYEE DIRECTORIES) ==================== -->
+      <section id="page-info" class="page-section hidden">
+        <div class="page-head">
+          <div>
+            <h2>CSC &amp; Employee Directory</h2>
+            <p class="muted">View CSC service centers and employee contacts. Sub Admins and Administrators can edit or add directory records.</p>
+          </div>
+          <div class="page-actions">
+            <input id="infoSearchInput" type="search" class="input-compact" placeholder="Filter CSC or Employee..." />
+            <button id="addEmployeeBtn" type="button" class="btn btn-primary btn-sm role-manager-only hidden">+ Add Employee</button>
+          </div>
+        </div>
+
+        <!-- CSC TABLE -->
+        <div class="card">
+          <h3>Customer Service Centers (CSC)</h3>
+          <div class="table-responsive">
+            <table class="data-table" id="cscDirectoryTable">
+              <thead>
+                <tr>
+                  <th>RSG</th>
+                  <th>CSC Name</th>
+                  <th>Region</th>
+                  <th>Office Location</th>
+                  <th>Covering Area</th>
+                  <th class="role-manager-only hidden">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="cscDirectoryTbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- EMPLOYEE TABLE -->
+        <div class="card">
+          <h3>Employees Directory</h3>
+          <div class="table-responsive">
+            <table class="data-table" id="employeeDirectoryTable">
+              <thead>
+                <tr>
+                  <th>User ID</th>
+                  <th>Employee ID</th>
+                  <th>Name</th>
+                  <th>CSC</th>
+                  <th>Role / Title</th>
+                  <th>Phone</th>
+                  <th>Email</th>
+                  <th class="role-manager-only hidden">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="employeeDirectoryTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE 4: PROFILE & USER ACCOUNT MANAGEMENT ==================== -->
+      <section id="page-profile" class="page-section hidden">
+        <div class="page-head">
+          <div>
+            <h2>My Profile &amp; Account Security</h2>
+            <p class="muted">Update your display name, profile icon, and password. Administrators and Sub Admins can manage user passwords.</p>
+          </div>
+        </div>
+
+        <div class="two-col-grid">
+          <div class="card">
+            <h3>Edit Profile</h3>
+            <form id="profileForm" class="stack-gap">
+              <div class="field-group">
+                <label>Username &amp; Role</label>
+                <input id="profUsernameRole" type="text" disabled />
+              </div>
+              <div class="field-group">
+                <label for="profFullName">Display Name</label>
+                <input id="profFullName" type="text" required />
+              </div>
+              <div class="field-group">
+                <label for="profIconSelect">Profile Icon</label>
+                <select id="profIconSelect">
+                  <option value="👤">👤 Standard User</option>
+                  <option value="⚡">⚡ Field / Power Ops</option>
+                  <option value="🛡️">🛡️ Supervisor / Sub Admin</option>
+                  <option value="🛠️">🛠️ Administrator</option>
+                  <option value="📋">📋 Customer Service</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary">Save Profile</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>Change My Password</h3>
+            <form id="changeOwnPasswordForm" class="stack-gap">
+              <div class="field-group">
+                <label for="ownNewPassword">New Password (min 8 characters)</label>
+                <input id="ownNewPassword" type="password" minlength="8" placeholder="Enter strong new password" required />
+              </div>
+              <div class="field-group">
+                <label for="ownConfirmPassword">Confirm New Password</label>
+                <input id="ownConfirmPassword" type="password" minlength="8" placeholder="Re-enter new password" required />
+              </div>
+              <button type="submit" class="btn btn-secondary">Update Password</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- USER MANAGEMENT SECTION (SUB ADMIN RESET + ADMINISTRATOR FULL CRUD) -->
+        <div id="userManagementCard" class="card role-manager-only hidden">
+          <div class="card-toolbar">
+            <div>
+              <h3>Portal User Management</h3>
+              <p class="muted sm-text">Default starting/reset password is <code>Eeu@123</code> with mandatory password change on next login. Sub Admins cannot reset Administrator passwords.</p>
+            </div>
+            <button id="openCreateUserBtn" type="button" class="btn btn-primary btn-sm role-admin-only hidden">+ Add Portal User</button>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table" id="usersAdminTable">
+              <thead>
+                <tr>
+                  <th>User ID</th>
+                  <th>Username</th>
+                  <th>Full Name</th>
+                  <th>Role</th>
+                  <th>CSC (RSG)</th>
+                  <th>Active</th>
+                  <th>Must Change</th>
+                  <th>Last Login</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="usersAdminTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE 5: SETTINGS (ADMINISTRATOR ONLY) ==================== -->
+      <section id="page-settings" class="page-section hidden">
+        <div class="page-head">
+          <div>
+            <h2>Portal Settings</h2>
+            <p class="muted">Administrator configuration for portal branding, default password policy, Case ID format, and Google Drive upload folder.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <form id="portalSettingsForm" class="stack-gap">
+            <div class="two-col-grid">
+              <div class="field-group">
+                <label for="setPortalTitle">Portal Title</label>
+                <input id="setPortalTitle" type="text" required />
+              </div>
+              <div class="field-group">
+                <label for="setPortalSubtitle">Portal Subtitle / Tool Name</label>
+                <input id="setPortalSubtitle" type="text" required />
+              </div>
+              <div class="field-group">
+                <label for="setDefaultResetPassword">Default Starting / Reset Password</label>
+                <input id="setDefaultResetPassword" type="text" required />
+              </div>
+              <div class="field-group">
+                <label for="setDriveFolderName">Google Drive Attachment Folder</label>
+                <input id="setDriveFolderName" type="text" required />
+              </div>
+              <div class="field-group">
+                <label for="setCaseIdPrefix">Case ID Prefix</label>
+                <input id="setCaseIdPrefix" type="text" required />
+              </div>
+              <div class="field-group">
+                <label for="setCaseIdDigits">Case ID Number Digits</label>
+                <input id="setCaseIdDigits" type="number" min="4" max="10" required />
+              </div>
+            </div>
+            <div>
+              <button type="submit" class="btn btn-primary">Save Settings</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE 6: ABOUT ==================== -->
+      <section id="page-about" class="page-section hidden">
+        <div class="page-head">
+          <div>
+            <h2 id="aboutPortalTitle">About EEU Customer Case Management</h2>
+            <p class="muted">Overview, role guide, operational workflows, and developer information.</p>
+          </div>
+        </div>
+
+        <div class="two-col-grid">
+          <div class="card">
+            <h3>Portal Overview</h3>
+            <p>The <strong>Customer Case Tool</strong> (EEU Customer Case Management) streamlines utility customer intake, escalation, SLA tracking, and operational reporting across Customer Service Centers (CSCs).</p>
+            <ul class="guide-list">
+              <li><strong>Case IDs:</strong> Sequential plain-text IDs formatted as <code>EEU-000001</code>.</li>
+              <li><strong>Duplicate Guard:</strong> Blocks duplicate unclosed cases matching the same Case Type and Customer ID or Phone Number.</li>
+              <li><strong>Media Attachments:</strong> Photos and videos are stored in Google Drive under <code>FILE PORTAL</code> and linked directly to the case record.</li>
+              <li><strong>Midnight SLA Job:</strong> Evaluates open vs. closed case due dates daily during the midnight window.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <h3>Role Permissions &amp; Quick User Guide</h3>
+            <ul class="guide-list">
+              <li><strong>Guest:</strong> Read-only access to cases, history timeline, reports, and directory info.</li>
+              <li><strong>Agent:</strong> Registers new cases (with optional CRM # and media attachment) and updates own profile.</li>
+              <li><strong>Sub Admin:</strong> Registers and updates cases (with locked <code>Reported by</code> and RSG employee escalation picker), edits CSC/Employee directory entries, and resets non-Admin user passwords to <code>Eeu@123</code>.</li>
+              <li><strong>Administrator:</strong> Full access across all CSCs, user account management, and portal Settings.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Developer &amp; System Information</h3>
+          <p class="muted sm-text">Frontend: GitHub Pages (HTML5 / CSS3 / Vanilla JS) · Backend: Google Apps Script Web App · Database: Google Sheets (7-tab v2 Schema)</p>
+          <p class="muted sm-text">Maintained for Ethiopian Electric Utility (EEU) Customer Service &amp; Operations support.</p>
         </div>
       </section>
     </main>
   </div>
 
-  <!-- MODAL 1: NEW CASE REGISTRATION -->
-  <div id="newCaseModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="newCaseTitle">
+  <!-- ==================== MODAL: NEW CASE ==================== -->
+  <div id="newCaseModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="newCaseModalTitle">
     <div class="modal-card modal-lg">
       <div class="modal-header">
-        <h3 id="newCaseTitle">New Case Registration</h3>
-        <button type="button" class="close-btn" data-close-modal="newCaseModal" aria-label="Close">&times;</button>
+        <h3 id="newCaseModalTitle">Register New Case</h3>
+        <button type="button" class="close-btn" data-close-modal="newCaseModal">✕</button>
       </div>
-      <form id="newCaseForm">
-        <div class="form-grid">
-          <div class="form-group">
-            <label for="ncRsgCode">CSC (RSG Code) *</label>
-            <select id="ncRsgCode" name="rsgCode" required></select>
+      <form id="newCaseForm" class="stack-gap">
+        <div class="two-col-grid">
+          <div class="field-group">
+            <label for="ncRsgCode">CSC (RSG) *</label>
+            <select id="ncRsgCode" required></select>
           </div>
-          <div class="form-group">
+          <div class="field-group">
             <label for="ncCaseType">Case Type *</label>
-            <select id="ncCaseType" name="caseType" required></select>
+            <select id="ncCaseType" required></select>
           </div>
-          <div class="form-group">
-            <label for="ncCustomerId">Customer ID *</label>
-            <input id="ncCustomerId" name="customerId" type="text" inputmode="numeric" placeholder="e.g. 100003439649" required />
+          <div class="field-group">
+            <label for="ncCustomerName">Customer Name *</label>
+            <input id="ncCustomerName" type="text" required placeholder="Full name" />
           </div>
-          <div class="form-group">
-            <label for="ncPhone">Phone Number *</label>
-            <input id="ncPhone" name="phoneNumber" type="text" inputmode="tel" placeholder="e.g. 916586177" required />
+          <div class="field-group">
+            <label for="ncCustomerId">Customer ID (6–15 digits) *</label>
+            <input id="ncCustomerId" type="text" pattern="\d{6,15}" required placeholder="e.g. 100003439649" />
           </div>
-          <div class="form-group">
-            <label for="ncName">Customer Name *</label>
-            <input id="ncName" name="name" type="text" maxlength="100" required />
+          <div class="field-group">
+            <label for="ncPhoneNumber">Phone Number *</label>
+            <input id="ncPhoneNumber" type="text" required placeholder="09XXXXXXXX or 9XXXXXXXX" />
           </div>
-          <div class="form-group">
+          <div class="field-group">
+            <label for="ncCrmRequestNo">CRM Request Number (Optional)</label>
+            <input id="ncCrmRequestNo" type="text" placeholder="e.g. CRM-2026-88912" />
+          </div>
+          <div class="field-group full-span">
             <label for="ncAddress">Address / Location *</label>
-            <input id="ncAddress" name="address" type="text" maxlength="200" required />
+            <input id="ncAddress" type="text" required placeholder="Sub-city / Woreda / Area / Landmark" />
           </div>
-          <div class="form-group">
-            <label for="ncHandler">Case Handler *</label>
-            <select id="ncHandler" name="caseHandler" required></select>
+          <div class="field-group">
+            <label for="ncCaseHandler">Case Handler *</label>
+            <input id="ncCaseHandler" type="text" required placeholder="Assigned handler name" />
           </div>
-          <div class="form-group">
-            <label for="ncReportedTo">Report / Escalate To *</label>
-            <select id="ncReportedTo" name="reportedTo" required></select>
+          <div class="field-group">
+            <label for="ncReportedTo">Reported / Escalated To (Role &amp; Employee) *</label>
+            <div class="picker-input-row">
+              <input id="ncReportedTo" type="text" required placeholder="e.g. Supervisor" />
+              <button type="button" id="ncPickEmployeeBtn" class="btn btn-outline btn-sm">Pick Employee</button>
+            </div>
+            <input id="ncEscalatedEmpId" type="hidden" />
+            <input id="ncEscalatedEmpName" type="hidden" />
+            <small id="ncPickedEmployeeBadge" class="muted sm-text"></small>
+          </div>
+          <div class="field-group full-span">
+            <label for="ncDescription">Case Description *</label>
+            <textarea id="ncDescription" rows="3" required placeholder="Describe the customer issue clearly..."></textarea>
+          </div>
+          <div class="field-group full-span">
+            <label for="ncProgressReport">Initial Progress Note</label>
+            <input id="ncProgressReport" type="text" placeholder="Case registered and assigned for follow-up." />
+          </div>
+          <div class="field-group full-span">
+            <label for="ncAttachmentFile">Photo or Video Evidence (Saved to Google Drive FILE PORTAL)</label>
+            <input id="ncAttachmentFile" type="file" accept="image/*,video/*" />
           </div>
         </div>
-        <div class="form-group">
-          <label for="ncDescription">Case Description *</label>
-          <textarea id="ncDescription" name="description" rows="2" maxlength="1000" required></textarea>
-        </div>
-        <div class="form-group">
-          <label for="ncProgress">Initial Progress Report</label>
-          <input id="ncProgress" name="progressReport" type="text" maxlength="500" placeholder="Case registered and assigned to initial handler." />
-        </div>
+
         <div id="newCaseError" class="alert alert-error hidden"></div>
+
         <div class="modal-footer">
-          <button type="button" class="btn btn-ghost" data-close-modal="newCaseModal">Cancel</button>
-          <button type="submit" class="btn btn-primary" id="submitNewCaseBtn">Register Case</button>
+          <button type="button" class="btn btn-outline" data-close-modal="newCaseModal">Cancel</button>
+          <button type="submit" id="newCaseSubmitBtn" class="btn btn-primary">Submit Case</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- MODAL 2: UPDATE CASE STATE & CASE HANDLER (BUTTON-DRIVEN) -->
-  <div id="updateStateModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="updateStateTitle">
+  <!-- ==================== MODAL: UPDATE CASE STATE ==================== -->
+  <div id="updateCaseModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="updateCaseModalTitle">
     <div class="modal-card modal-lg">
       <div class="modal-header">
-        <h3 id="updateStateTitle">Update Case State &amp; Handler</h3>
-        <button type="button" class="close-btn" data-close-modal="updateStateModal" aria-label="Close">&times;</button>
+        <h3 id="updateCaseModalTitle">Update Case Status &amp; Escalation</h3>
+        <button type="button" class="close-btn" data-close-modal="updateCaseModal">✕</button>
       </div>
-      <form id="updateStateForm">
-        <input type="hidden" id="usCaseId" name="caseId" />
-        <div class="case-summary-strip" id="usCaseMeta"></div>
+      <form id="updateCaseForm" class="stack-gap">
+        <input id="ucCaseId" type="hidden" />
+        <input id="ucRsgCode" type="hidden" />
 
-        <div class="form-grid">
-          <div class="form-group">
-            <label for="usStatus">New Case State / Status *</label>
-            <select id="usStatus" name="status" required></select>
+        <div class="info-strip" id="ucCaseSummaryStrip"></div>
+
+        <div class="two-col-grid">
+          <div class="field-group">
+            <label for="ucStatus">New Status *</label>
+            <select id="ucStatus" required></select>
           </div>
-          <div class="form-group">
-            <label for="usHandler">Case Handler *</label>
-            <select id="usHandler" name="caseHandler" required></select>
+
+          <div class="field-group">
+            <label for="ucReportedBy">Reported By (Locked)</label>
+            <input id="ucReportedBy" type="text" readonly class="input-readonly" />
           </div>
-          <div class="form-group">
-            <label for="usReportedBy">Reported By *</label>
-            <input id="usReportedBy" name="reportedBy" type="text" maxlength="80" required />
+
+          <div class="field-group">
+            <label for="ucCaseHandler">Case Handler *</label>
+            <input id="ucCaseHandler" type="text" required />
           </div>
-          <div class="form-group">
-            <label for="usReportedTo">Reported / Escalated To *</label>
-            <select id="usReportedTo" name="reportedTo" required></select>
+
+          <div class="field-group">
+            <label for="ucReportedTo">Reported / Escalated To *</label>
+            <div class="picker-input-row">
+              <select id="ucReportedTo" required></select>
+              <button type="button" id="ucPickEmployeeBtn" class="btn btn-outline btn-sm">Employee List</button>
+            </div>
+            <input id="ucEscalatedEmpId" type="hidden" />
+            <input id="ucEscalatedEmpName" type="hidden" />
+            <small id="ucPickedEmployeeBadge" class="muted sm-text"></small>
+          </div>
+
+          <div class="field-group full-span">
+            <label for="ucProgressReport">Progress Report / Action Taken *</label>
+            <textarea id="ucProgressReport" rows="3" required placeholder="Document update, site findings, or escalation reason..."></textarea>
+          </div>
+
+          <div class="field-group full-span">
+            <label for="ucAttachmentFile">Attach Photo / Video (FILE PORTAL)</label>
+            <input id="ucAttachmentFile" type="file" accept="image/*,video/*" />
           </div>
         </div>
 
-        <div class="form-group">
-          <label for="usProgress">Progress Report Description *</label>
-          <textarea id="usProgress" name="progressReport" rows="3" maxlength="1000" placeholder="Describe field findings, actions taken, or escalation details..." required></textarea>
-        </div>
+        <div id="updateCaseError" class="alert alert-error hidden"></div>
 
-        <div id="updateStateError" class="alert alert-error hidden"></div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-ghost" data-close-modal="updateStateModal">Cancel</button>
-          <button type="submit" class="btn btn-primary" id="submitStateBtn">Save State &amp; Log History</button>
+          <button type="button" class="btn btn-outline" data-close-modal="updateCaseModal">Cancel</button>
+          <button type="submit" id="updateCaseSubmitBtn" class="btn btn-primary">Save Update</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- MODAL 3: CASE STATE HISTORY TIMELINE -->
-  <div id="historyModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
+  <!-- ==================== MODAL: CASE DETAIL & HISTORY ==================== -->
+  <div id="caseDetailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="caseDetailTitle">
     <div class="modal-card modal-lg">
       <div class="modal-header">
-        <h3 id="historyTitle">Case State &amp; Escalation History</h3>
-        <button type="button" class="close-btn" data-close-modal="historyModal" aria-label="Close">&times;</button>
+        <h3 id="caseDetailTitle">Case Details &amp; Timeline</h3>
+        <button type="button" class="close-btn" data-close-modal="caseDetailModal">✕</button>
       </div>
-      <div id="historyBody" class="history-list"></div>
+      <div id="caseDetailBody" class="stack-gap"></div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-close-modal="historyModal">Close</button>
+        <button type="button" id="printCaseSlipBtn" class="btn btn-secondary">Print Case Slip</button>
+        <button type="button" class="btn btn-primary" data-close-modal="caseDetailModal">Close</button>
       </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SEARCHABLE EMPLOYEE PICKER (RSG SCOPED) ==================== -->
+  <div id="employeePickerModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="empPickerTitle">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3 id="empPickerTitle">Select Employee (RSG Directory)</h3>
+        <button type="button" class="close-btn" data-close-modal="employeePickerModal">✕</button>
+      </div>
+      <div class="stack-gap">
+        <div class="filter-row">
+          <input id="empPickerSearch" type="search" class="input-compact" placeholder="Search by name, Employee ID, phone, role..." />
+          <select id="empPickerRsgFilter" class="select-compact">
+            <option value="">All Available RSGs</option>
+          </select>
+          <input id="empPickerRoleFilter" type="text" class="input-compact" placeholder="Filter by role/title..." />
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table" id="empPickerTable">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>RSG</th>
+                <th>Phone</th>
+                <th>Role</th>
+                <th>Employee ID</th>
+                <th>Select</th>
+              </tr>
+            </thead>
+            <tbody id="empPickerTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CREATE / EDIT USER (ADMIN) ==================== -->
+  <div id="userFormModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="userFormTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="userFormTitle">Add Portal User</h3>
+        <button type="button" class="close-btn" data-close-modal="userFormModal">✕</button>
+      </div>
+      <form id="userForm" class="stack-gap">
+        <input id="ufUserId" type="hidden" />
+        <div class="field-group">
+          <label for="ufUsername">Username *</label>
+          <input id="ufUsername" type="text" required placeholder="lowercase username" />
+        </div>
+        <div class="field-group">
+          <label for="ufFullName">Full Name *</label>
+          <input id="ufFullName" type="text" required placeholder="Employee full name" />
+        </div>
+        <div class="field-group">
+          <label for="ufRole">Portal Role *</label>
+          <select id="ufRole" required>
+            <option value="Guest">Guest</option>
+            <option value="Agent">Agent</option>
+            <option value="Sub Admin">Sub Admin</option>
+            <option value="Administrator">Administrator</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="ufRsgCode">CSC / RSG Code *</label>
+          <input id="ufRsgCode" type="text" required placeholder="e.g. RSG1 or ALL" />
+        </div>
+        <div class="field-group checkbox-row">
+          <input id="ufIsActive" type="checkbox" checked />
+          <label for="ufIsActive">Active Account</label>
+        </div>
+        <p class="muted sm-text">New accounts start with password <code>Eeu@123</code> and <code>mustChangePassword = TRUE</code>.</p>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal="userFormModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save User</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EDIT CSC / EMPLOYEE DIRECTORY ==================== -->
+  <div id="directoryFormModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="dirFormTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="dirFormTitle">Edit Directory Record</h3>
+        <button type="button" class="close-btn" data-close-modal="directoryFormModal">✕</button>
+      </div>
+      <form id="directoryForm" class="stack-gap">
+        <input id="dfEntity" type="hidden" />
+        <div id="dfFieldsContainer" class="stack-gap"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal="directoryFormModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Record</button>
+        </div>
+      </form>
     </div>
   </div>
 
